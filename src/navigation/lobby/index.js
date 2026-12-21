@@ -1,9 +1,10 @@
 import React from 'react'
-import { View, TouchableWithoutFeedback, TouchableOpacity, Image, Dimensions, SafeAreaView, Animated, KeyboardAvoidingView, Keyboard, Alert, ActivityIndicator, Platform } from 'react-native'
+import { View, TouchableWithoutFeedback, TouchableOpacity, Image, Dimensions, Animated, KeyboardAvoidingView, Keyboard, Alert, ActivityIndicator, Platform } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import axios from 'axios'
-import { Icon } from 'react-native-elements'
+import { Icon } from '../../components/global/elements'
 import { fonts, globalStyles } from '../../utils/styles'
-import { Input } from 'react-native-elements'
+import { Input } from '../../components/global/elements'
 import { colors } from '../../utils/styles'
 import { BASE_URL } from '../../utils/requests'
 import { ScaledSheet } from 'react-native-size-matters'
@@ -29,7 +30,7 @@ export default class LobbyScreen extends React.Component {
       orientation: (dim.height >= dim.width) ? 'portrait' : 'landscape'
     })
 
-    Dimensions.addEventListener('change', () => {
+    this.dimensionListener = Dimensions.addEventListener('change', () => {
       this.setState({
         orientation: this.isPortrait() ? 'portrait' : 'landscape'
       })
@@ -41,8 +42,13 @@ export default class LobbyScreen extends React.Component {
   slideText = () => {
     Animated.timing(this.state.headerPosition, {
       toValue: 0,
-      duration: 550
+      duration: 550,
+        useNativeDriver: false
     }).start()
+  }
+
+  componentWillUnmount() {
+    this.dimensionListener.remove()
   }
 
   isPortrait = () => {
@@ -58,7 +64,7 @@ export default class LobbyScreen extends React.Component {
           onPress={() => this.props.navigation.goBack()}>
           <Icon
             type={'ionicon'}
-            name={'ios-arrow-back'}
+            name={'chevron-back'}
             size={36}
             color={'black'}
           />
@@ -83,7 +89,7 @@ export default class LobbyScreen extends React.Component {
   renderMaleAgent = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/male_agent_silhouette.png')}
+        source={require('../../assets/images/male_agent_silhouette.png')}
         style={style(this.state.orientation).maleAgent}>
       </Image>
     )
@@ -92,7 +98,7 @@ export default class LobbyScreen extends React.Component {
   renderFemaleAgent = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/female_agent_silhouette.png')}
+        source={require('../../assets/images/female_agent_silhouette.png')}
         style={style(this.state.orientation).femaleAgent}>
       </Image>
     )
@@ -132,7 +138,7 @@ export default class LobbyScreen extends React.Component {
         }
       })
       .catch((error) => {
-        if (error.response.status === 404) {
+        if (error.response && error.response.status === 404) {
           Alert.alert(
             `No game exists with an ID of ${this.state.gameId}`,
             'Please enter another Game ID',
@@ -159,7 +165,7 @@ export default class LobbyScreen extends React.Component {
       value: 'Select Role',
         icon: {
           type: 'ionicon',
-          name: 'ios-arrow-forward',
+          name: 'chevron-forward',
           size: 30,
           color: colors.white
         },
@@ -201,10 +207,10 @@ export default class LobbyScreen extends React.Component {
           placeholderTextColor={this.renderColorForTheme()}
           leftIcon={{ 
             type: 'material-community', 
-            name: 'sort-numeric', 
+            name: 'sort-numeric-variant', 
             color: (this.props.screenProps.isDarkMode) ? 'white' : null }}
           inputContainerStyle={style(this.state.orientation, this.props).inputContainer}
-          inputStyle={style(this.state.orientation).input}
+          inputStyle={style(this.state.orientation, this.props).input}
           leftIconContainerStyle={style(this.state.orientation).formIconContainer}
           onChangeText={(i) => {this.setGameId(i)}}
           keyboardType={'numeric'}
@@ -215,10 +221,10 @@ export default class LobbyScreen extends React.Component {
           placeholderTextColor={this.renderColorForTheme()}
           leftIcon={{ 
             type: 'ionicon', 
-            name: 'md-key', 
+            name: 'key', 
             color: (this.props.screenProps.isDarkMode) ? 'white' : null }}
           inputContainerStyle={[style(this.state.orientation, this.props).inputContainer, { marginTop: this.state.orientation === 'portrait' ? 10 : 6 }]}
-          inputStyle={style(this.state.orientation).input}
+          inputStyle={style(this.state.orientation, this.props).input}
           onChangeText={(i) => { this.setCodename(i) }}
           maxLength={10}
           autoCorrect={this.state.orientation === 'portrait'}
@@ -245,7 +251,7 @@ export default class LobbyScreen extends React.Component {
         <SafeAreaView style={style().backgroundWrappers}>
           {this.renderHeader()}
           <Image
-            source={require('RNcodenames0605/src/assets/images/white_textured_background.jpg')}
+            source={require('../../assets/images/white_textured_background.jpg')}
             style={style(this.state.orientation).imageBackground}
           />
           <KeyboardAvoidingView style={{ flex: 1 }}>
@@ -273,7 +279,7 @@ export default class LobbyScreen extends React.Component {
           <SafeAreaView style={style().backgroundWrappers}>
             {this.renderHeader()}
             <Image
-              source={require('RNcodenames0605/src/assets/images/white_textured_background.jpg')}
+              source={require('../../assets/images/white_textured_background.jpg')}
               style={style(this.state.orientation).imageBackground}
             />
             <View style={style().backgroundWrappers}>

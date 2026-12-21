@@ -2,9 +2,9 @@ import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { GlobalText } from '../global/globalText'
 import { colors, fonts } from '../../utils/styles'
-import { Icon } from 'react-native-elements'
+import { Icon } from '../../components/global/elements'
 import { ScaledSheet } from 'react-native-size-matters'
-import LinearGradient from 'react-native-linear-gradient'
+import { LinearGradient } from 'expo-linear-gradient'
 
 export const CodenamesButton = (props) => {
   const {
@@ -16,6 +16,7 @@ export const CodenamesButton = (props) => {
   return (
     <TouchableOpacity
       onPress={onPress}
+      disabled={props.disabled}
       activeOpacity={0.9}
       style={styles(props).buttonContainer}
     >

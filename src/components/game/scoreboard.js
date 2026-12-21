@@ -25,6 +25,8 @@ export const Scoreboard = (props) => {
       </View>
       <Timer
         gameId={props.gameId}
+        codename={props.codename}
+        cable={props.cable}
         isDarkMode={props.isDarkMode}
       />
     </View>

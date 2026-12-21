@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text, TouchableOpacity } from 'react-native'
-import { Icon } from 'react-native-elements'
+import { Icon } from '../../components/global/elements'
 import { fonts, colors } from '../../utils/styles'
 import { ScaledSheet, scale } from 'react-native-size-matters'
 
@@ -11,16 +11,14 @@ export default class Timer extends React.Component {
       timerActive: false,
       timer: 90
     }
-
-    this.cable = ActionCable.createConsumer('wss://codenames-api-rp.herokuapp.com/cable')
-    // this.cable = ActionCable.createConsumer('ws://0.0.0.0:3001/cable')
   }
 
   componentDidMount() {
-    this.timerChannel = this.cable.subscriptions.create(
+    this.timerChannel = this.props.cable.subscriptions.create(
       {
         channel: 'TimerChannel',
-        timer_id: this.props.gameId
+        timer_id: this.props.gameId,
+        codename: this.props.codename
       },
       {
         connected: () => console.log("TimerChannel connected"),
@@ -106,7 +104,7 @@ export default class Timer extends React.Component {
     return (
       <Icon
         type={'ionicon'}
-        name={'ios-hourglass'}
+        name={'hourglass'}
         size={24}
         color={
           isDarkMode

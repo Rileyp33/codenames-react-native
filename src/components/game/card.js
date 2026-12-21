@@ -1,4 +1,5 @@
 import React from 'react'
+import { images } from '../../utils/images'
 import { TouchableOpacity, Image, Animated, Platform } from 'react-native'
 import { ScaledSheet } from 'react-native-size-matters'
 import { GlobalText } from '../global/globalText'
@@ -31,28 +32,28 @@ export default class Card extends React.Component {
       case 'red-agent':
         return (
           <Image
-            source={{ uri: 'red_agent' }}
+            source={images.red_agent}
             style={props.imageStyle}
           />
         )
       case 'blue-agent':
         return (
           <Image
-            source={{ uri: 'blue_agent' }}
+            source={images.blue_agent}
             style={props.imageStyle}
           />
         )
       case 'civilian':
         return (
           <Image
-            source={{ uri: 'civilian' }}
+            source={images.civilian}
             style={props.imageStyle}
           />
         )
       case 'assassin':
         return (
           <Image
-            source={{ uri: 'black_agent' }}
+            source={images.black_agent}
             style={props.imageStyle}
           />
         )
@@ -64,28 +65,28 @@ export default class Card extends React.Component {
       case 'red-agent':
         return (
           <Image
-            source={{ uri: 'red_spymaster_card' }}
+            source={images.red_spymaster_card}
             style={props.imageStyle}
           />
         )
       case 'blue-agent':
         return (
           <Image
-            source={{ uri: 'blue_spymaster_card' }}
+            source={images.blue_spymaster_card}
             style={props.imageStyle}
           />
         )
       case 'civilian':
         return (
           <Image
-            source={{ uri: 'tan_spymaster_card' }}
+            source={images.tan_spymaster_card}
             style={props.imageStyle}
           />
         )
       case 'assassin':
         return (
           <Image
-            source={{ uri: 'black_textured_background' }}
+            source={images.black_textured_background}
             style={props.imageStyle}
           />
         )
@@ -97,28 +98,28 @@ export default class Card extends React.Component {
       case 'red-agent':
         return (
           <Image
-            source={{ uri: 'red_spymaster_card' }}
+            source={images.red_spymaster_card}
             style={props.flippedSpymasterImageStyle}
           />
         )
       case 'blue-agent':
         return (
           <Image
-            source={{ uri: 'blue_spymaster_card' }}
+            source={images.blue_spymaster_card}
             style={props.flippedSpymasterImageStyle}
           />
         )
       case 'civilian':
         return (
           <Image
-            source={{ uri: 'tan_spymaster_card' }}
+            source={images.tan_spymaster_card}
             style={props.flippedSpymasterImageStyle}
           />
         )
       case 'assassin':
         return (
           <Image
-            source={{ uri: 'black_textured_background' }}
+            source={images.black_textured_background}
             style={props.flippedSpymasterImageStyle}
           />
         )
@@ -129,7 +130,7 @@ export default class Card extends React.Component {
     if (props.isDarkMode) {
       return (
         <Image
-          source={{ uri: 'gray_card' }}
+          source={images.gray_card}
           style={props.imageStyle}
         />
       )

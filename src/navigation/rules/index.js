@@ -1,6 +1,7 @@
 import React from 'react'
+import { images } from '../../utils/images'
 import { View, StyleSheet, ScrollView, Image, ImageBackground, Dimensions } from 'react-native'
-import { Button } from 'react-native-elements'
+import { Button } from '../../components/global/elements'
 
 export default class RulesScren extends React.Component {
   constructor(props) {
@@ -26,7 +27,7 @@ export default class RulesScren extends React.Component {
       orientation: (dim.height >= dim.width) ? 'portrait' : 'landscape'
     })
 
-    Dimensions.addEventListener('change', () => {
+    this.dimensionListener = Dimensions.addEventListener('change', () => {
       this.setState({
         orientation: this.isPortrait() ? 'portrait' : 'landscape'
       })
@@ -38,6 +39,10 @@ export default class RulesScren extends React.Component {
     })
   }
   
+  componentWillUnmount() {
+    this.dimensionListener.remove()
+  }
+
   isPortrait = () => {
     const dim = Dimensions.get('screen');
     return dim.height >= dim.width;
@@ -55,7 +60,7 @@ export default class RulesScren extends React.Component {
           raised={true}
           icon={{
             type: 'ionicon',
-            name: 'ios-arrow-back',
+            name: 'chevron-back',
             size: 40,
             color: 'white'
           }}
@@ -70,7 +75,7 @@ export default class RulesScren extends React.Component {
         {this.renderBack()}
         <ScrollView maximumZoomScale={2}>
           <Image
-            source={{ uri: 'codenames_rules' }}
+            source={images.codenames_rules}
             style={{
               width: this.state.width,
               height: this.state.height,

@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, TouchableOpacity, Image, Dimensions, SafeAreaView, Animated, KeyboardAvoidingView, Keyboard, ActivityIndicator, TouchableWithoutFeedback, Platform } from 'react-native'
-import { Icon } from 'react-native-elements'
+import { View, TouchableOpacity, Image, Dimensions, Animated, KeyboardAvoidingView, Keyboard, ActivityIndicator, TouchableWithoutFeedback, Platform, Alert } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { Icon } from '../../components/global/elements'
 import { fonts } from '../../utils/styles'
-import { Input } from 'react-native-elements'
+import { Input } from '../../components/global/elements'
 import { apiCall } from '../../utils/requests'
 import { colors, globalStyles } from '../../utils/styles'
 import { GlobalText } from '../../components/global/globalText'
@@ -28,7 +29,7 @@ export default class NewGameScreen extends React.Component {
       orientation: (dim.height >= dim.width) ? 'portrait' : 'landscape'
     })
 
-    Dimensions.addEventListener('change', () => {
+    this.dimensionListener = Dimensions.addEventListener('change', () => {
       this.setState({
         orientation: this.isPortrait() ? 'portrait' : 'landscape'
       })
@@ -47,6 +48,7 @@ export default class NewGameScreen extends React.Component {
   }
 
   componentWillUnmount() {
+    this.dimensionListener.remove()
     this.keyboardDidShowListener.remove()
     this.keyboardDidHideListener.remove()
   }
@@ -64,7 +66,8 @@ export default class NewGameScreen extends React.Component {
   slideText = () => {
     Animated.timing(this.state.headerPosition, {
       toValue: 0,
-      duration: 550
+      duration: 550,
+        useNativeDriver: false
     }).start()
   }
 
@@ -81,7 +84,7 @@ export default class NewGameScreen extends React.Component {
           onPress={() => this.props.navigation.goBack()}>
           <Icon
             type={'ionicon'}
-            name={'ios-arrow-back'}
+            name={'chevron-back'}
             size={36}
             color={'black'}
           />
@@ -106,7 +109,7 @@ export default class NewGameScreen extends React.Component {
   renderMaleAgent = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/male_agent_silhouette.png')}
+        source={require('../../assets/images/male_agent_silhouette.png')}
         style={style(this.state.orientation).maleAgent}>
       </Image>
     )
@@ -115,7 +118,7 @@ export default class NewGameScreen extends React.Component {
   renderFemaleAgent = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/female_agent_silhouette.png')}
+        source={require('../../assets/images/female_agent_silhouette.png')}
         style={style(this.state.orientation).femaleAgent}>
       </Image>
     )
@@ -128,7 +131,14 @@ export default class NewGameScreen extends React.Component {
       role: 'operative',
       codename: this.state.codename.trim()
     })
-    let creationResponse = await apiCall(body, 'post', 'local_games')
+    let creationResponse
+    try {
+      creationResponse = await apiCall(body, 'post', 'local_games')
+    } catch (error) {
+      this.setState({ loading: false })
+      Alert.alert('Network Error', 'Please check your connection and try again')
+      return
+    }
     let navigate = await this.props.navigation.navigate('RoleSelect', { gameId: creationResponse.data.game_id, codename: creationResponse.data.codename })
     this.setState({ 
       loading: false,
@@ -142,7 +152,7 @@ export default class NewGameScreen extends React.Component {
       value: 'Create Game',
         icon: {
           type: 'ionicon',
-          name: 'ios-arrow-forward',
+          name: 'chevron-forward',
           size: 30,
           color: colors.white
         },
@@ -152,7 +162,7 @@ export default class NewGameScreen extends React.Component {
           colors['red-agent']
         ],
         textColor: colors.white,
-        disabled: this.state.codename.length === 0
+        disabled: this.state.codename.trim().length === 0 || this.state.loading
     }
     return (
       <View style={{width: 300}}>
@@ -180,10 +190,10 @@ export default class NewGameScreen extends React.Component {
           placeholderTextColor={this.renderColorForTheme()}
           leftIcon={{ 
             type: 'ionicon', 
-            name: 'md-key', 
+            name: 'key', 
             color: (this.props.screenProps.isDarkMode) ? 'white' : null }}
           inputContainerStyle={[style(this.state.orientation, this.props).inputContainer, { borderRadius: this.state.keyboardVisible && this.state.orientation === 'landscape' ? 8 : null }]}
-          inputStyle={style(this.state.orientation).input}
+          inputStyle={style(this.state.orientation, this.props).input}
           onChangeText={(i) => { this.setCodename(i) }}
           maxLength={10}
         />
@@ -220,7 +230,7 @@ export default class NewGameScreen extends React.Component {
         <SafeAreaView style={style().backgroundWrappers}>
           {this.renderHeader()}
           <Image
-            source={require('RNcodenames0605/src/assets/images/white_textured_background.jpg')}
+            source={require('../../assets/images/white_textured_background.jpg')}
             style={style(this.state.orientation).imageBackground}
           />
           <KeyboardAvoidingView behavior={'height'} style={{ flex: 1 }}>
@@ -248,7 +258,7 @@ export default class NewGameScreen extends React.Component {
           <SafeAreaView style={style().backgroundWrappers}>
             {this.renderHeader()}
             <Image
-              source={require('RNcodenames0605/src/assets/images/white_textured_background.jpg')}
+              source={require('../../assets/images/white_textured_background.jpg')}
               style={style(this.state.orientation).imageBackground}
             />
             <View style={style().backgroundWrappers}>

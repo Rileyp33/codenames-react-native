@@ -1,4 +1,5 @@
 import React from 'react'
+import { images } from '../../utils/images'
 import { View, Image, StyleSheet, Text } from 'react-native'
 import { fonts, colors } from '../../utils/styles'
 import FlipCard from 'react-native-flip-card'
@@ -7,42 +8,42 @@ const resultBackground = require('../../assets/images/white_fog.png')
 
 export const Result = (props) => {
 
-  renderSpymasterIcon = (props) => {
+  const renderSpymasterIcon = (props) => {
       return (
         <Image
-          source={{ uri: 'spymaster_icon_white' }}
+          source={images.spymaster_icon_white}
           style={style(props.orientation, props.result, props.role).icon}
         />
       )
   }
 
-  renderFieldAgents = (props) => {
+  const renderFieldAgents = (props) => {
     switch (props.result) {
       case 'Red team wins!':
         return (
           <Image
-            source={{ uri: 'field_agent_icon_white' }}
+            source={images.field_agent_icon_white}
             style={style(props.orientation, props.result, props.role).icon}
           />
         )
       case 'Blue team wins!':
         return (
           <Image
-            source={{ uri: 'field_agent_icon_white' }}
+            source={images.field_agent_icon_white}
             style={style(props.orientation, props.result, props.role).icon}
           />
         )
       case 'Assassin contacted. Game over.':
         return (
           <Image
-            source={{ uri: 'spymaster_icon_white' }}
+            source={images.spymaster_icon_white}
             style={style(props.orientation, props.result, props.role).icon}
           />
         )
     }
   }
 
-  renderRoleBasedIcon = (props) => {
+  const renderRoleBasedIcon = (props) => {
     if (props.role === "spymaster") { 
       return renderSpymasterIcon(props)
     } else {
@@ -50,7 +51,7 @@ export const Result = (props) => {
     }
   }
 
-  renderResultBackground = (props) => {
+  const renderResultBackground = (props) => {
     return (
       <Image
         source={resultBackground}

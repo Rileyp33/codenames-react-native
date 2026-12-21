@@ -1,13 +1,15 @@
 import React from 'react'
-import ActionCable from 'react-native-actioncable'
-import { View, SafeAreaView, Image, Dimensions, ImageBackground, Alert, StatusBar } from 'react-native'
+import { images } from '../../utils/images'
+import { createConsumer } from '../../utils/cable'
+import { View, Image, Dimensions, ImageBackground, Alert, StatusBar } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import Card from '../../components/game/card'
 import { Result } from '../../components/game/result'
 import { GameData } from '../../components/game/gameData'
 import { GameboardButtons } from '../../components/game/gameboardButtons'
 import { Scoreboard } from '../../components/game/scoreboard'
 import NextGame from '../../components/game/nextGame'
-import { BASE_URL } from '../../utils/requests'
+import { BASE_URL, CABLE_URL } from '../../utils/requests'
 import { colors, fonts } from '../../utils/styles'
 import { ScaledSheet } from 'react-native-size-matters'
 import axios from 'axios'
@@ -40,19 +42,18 @@ export default class GameScreen extends React.Component {
       [20, 21, 22, 23, 24]
     ]
 
-    this.cable = ActionCable.createConsumer('wss://codenames-api-rp.herokuapp.com/cable')
-    // this.cable = ActionCable.createConsumer('ws://0.0.0.0:3001/cable')
+    this.cable = createConsumer(CABLE_URL)
   }
 
   componentDidMount() {
-    this.getGame()
 
+    this.getGame()
     const dim = Dimensions.get('screen')
     this.setState({ 
       orientation: (dim.height >= dim.width) ? 'portrait' : 'landscape' 
     })
 
-    Dimensions.addEventListener('change', () => {
+    this.dimensionListener = Dimensions.addEventListener('change', () => {
       this.setState({
         orientation: this.isPortrait() ? 'portrait' : 'landscape'
       })
@@ -61,10 +62,11 @@ export default class GameScreen extends React.Component {
     this.gameChannel = this.cable.subscriptions.create(
       {
         channel: 'GameChannel', 
-        game_id: this.gameId
+        game_id: this.gameId,
+        codename: this.codename
       },
       {
-        connected: () => console.log("GameChannel connected"),
+        connected: this.getGame, // also catches up after a dropped connection
         disconnected: () => console.log("GameChannel disconnected"),
         received: data => {
           this.handleDataReceipt(data)
@@ -75,16 +77,22 @@ export default class GameScreen extends React.Component {
     this.timerChannel = this.cable.subscriptions.create(
       {
         channel: 'TimerChannel',
-        timer_id: this.gameId
+        timer_id: this.gameId,
+        codename: this.codename
       },
       {
         connected: () => console.log("GameChannel connected"),
         disconnected: () => console.log("GameChannel disconnected"),
         received: data => {
-          console.log('Timer Response: ', data)
         }
       }
     )
+  }
+
+  componentWillUnmount() {
+    this.unmounted = true
+    this.dimensionListener.remove()
+    this.cable.disconnect()
   }
 
   isPortrait = () => {
@@ -102,14 +110,18 @@ export default class GameScreen extends React.Component {
       } 
     })
     .then((response) => {
-      this.setState({
-        ...response.data
-      })
+      if (!this.unmounted) this.setState({ ...response.data })
+    })
+    .catch(() => {
+      if (!this.unmounted && !this.state.cells) {
+        Alert.alert('Network Error', 'Please check your connection and try again', [
+          { text: 'Try again', onPress: this.getGame }
+        ])
+      }
     })
   }
 
   handleDataReceipt = (data) => {
-    console.log("Data received: ", data)
     this.setState({
       ...data
     })
@@ -117,9 +129,13 @@ export default class GameScreen extends React.Component {
 
   handleFlip = (id) => {
     if (this.state.role === 'operative') {
-      this.gameChannel.send({
+      const sent = this.gameChannel.send({
         cell_id: id
       })
+      if (!sent) {
+        Alert.alert('Reconnecting', 'Give it a second and tap the card again')
+        return
+      }
       this.timerChannel.send({
         resetId: `${id}` 
       })
@@ -190,7 +206,7 @@ export default class GameScreen extends React.Component {
     return (
       <View style={style(this.state).logoWrapper}>
         <Image
-          source={{ uri: logoUri }}
+          source={images[logoUri]}
           style={style(this.state).logo}
         />
       </View>
@@ -212,6 +228,8 @@ export default class GameScreen extends React.Component {
           timerWrapper={style(this.state).timerWrapper}
           iconSize={26}
           gameId={this.gameId}
+          codename={this.codename}
+          cable={this.cable}
           orientation={this.state.orientation}
           isDarkMode={this.state.isDarkMode}
         />
@@ -275,20 +293,20 @@ export default class GameScreen extends React.Component {
   renderAssassin = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/Assassin.png')}
+        source={require('../../assets/images/Assassin.png')}
         style={style(this.state).assassin}>
       </Image>
     )
   }
 
   render() {
-    backgroundUri = this.state.isDarkMode ? 'black_textured_background' : 'white_textured_background'
+    const backgroundUri = this.state.isDarkMode ? 'black_textured_background' : 'white_textured_background'
     return (
       <>
         <SafeAreaView style={style().safeArea}>
           <StatusBar barStyle="light-content" />
           <ImageBackground
-            source={{ uri: backgroundUri }}
+            source={images[backgroundUri]}
             style={style().imageBackgroundFull}
             imageStyle={style().imageStyleFull}>
             <View style={style(this.state).screen}>

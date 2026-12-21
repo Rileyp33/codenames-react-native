@@ -22,7 +22,7 @@ export default class HomeScreen extends React.Component{
         value: 'Join Game',
         icon: {
           type: 'antdesign',
-          name: 'addusergroup',
+          name: 'usergroup-add',
           size: 30,
           color: colors["blue-agent"]
         },
@@ -45,7 +45,7 @@ export default class HomeScreen extends React.Component{
     return (
       <View style={style.logoWrapper}>
         <Image
-          source={require('RNcodenames0605/src/assets/images/codenames_logo_white.png')}
+          source={require('../../assets/images/codenames_logo_white.png')}
           style={style.logo}>
         </Image>
       </View>
@@ -72,7 +72,7 @@ export default class HomeScreen extends React.Component{
   renderAssassin = () => {
     return (
       <Image
-        source={require('RNcodenames0605/src/assets/images/Assassin.png')}
+        source={require('../../assets/images/Assassin.png')}
         style={style.assassin}>
       </Image>
     )
@@ -93,7 +93,7 @@ export default class HomeScreen extends React.Component{
   render() {
     return(
       <ImageBackground
-        source={require('RNcodenames0605/src/assets/images/orange_background.jpg')}
+        source={require('../../assets/images/orange_background.jpg')}
         style={style.imageBackgroundFull}
         imageStyle={style.imageStyleFull}>
           <View style={style.screenContainer}>

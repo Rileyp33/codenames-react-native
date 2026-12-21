@@ -1,4 +1,43 @@
 {
-  "name": "RNcodenames0605",
-  "displayName": "RNcodenames0605"
+  "expo": {
+    "name": "Codenames RP",
+    "slug": "codenames",
+    "version": "1.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#000000",
+    "platforms": [
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.RP.Codenames",
+      "buildNumber": "10",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Karla-Regular.ttf",
+            "./assets/fonts/Karla-Bold.ttf",
+            "./assets/fonts/Karla-RegularItalic.ttf",
+            "./assets/fonts/Karla-BoldItalic.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./src/assets/images/assassin_white.png",
+          "imageWidth": 300,
+          "backgroundColor": "#000000"
+        }
+      ]
+    ]
+  }
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, StyleSheet, Animated } from 'react-native'
-import { Button } from 'react-native-elements'
+import { Button } from '../../components/global/elements'
 import { colors, fonts } from '../../utils/styles'
 
 export default class NextGame extends React.Component {
@@ -16,13 +16,15 @@ export default class NextGame extends React.Component {
     setTimeout(() => {
       Animated.timing(this.state.newPosition, {
         toValue: 0,
-        duration: 250
+        duration: 250,
+        useNativeDriver: false
       }).start() 
     }, 1000);
     setTimeout(() => {
       Animated.timing(this.state.joinPosition, {
         toValue: 0,
-        duration: 230
+        duration: 230,
+        useNativeDriver: false
       }).start() 
     }, 1150);
   }
@@ -75,7 +77,7 @@ export default class NextGame extends React.Component {
             raised={true}
             icon={{
               type: 'antdesign',
-              name: 'addusergroup',
+              name: 'usergroup-add',
               size: (this.props.orientation === 'portrait') ? 24 : 20,
               color: colors["blue-agent"],
               paddingRight: (this.props.orientation === 'portrait') ? 8 : 0,
@@ -95,7 +97,6 @@ const style = (props = null) => {
     orientation = props.orientation
     isDarkMode = props.isDarkMode
   }
-  console.log(isDarkMode)
   return StyleSheet.create({
     buttonsWrapper: {
       flexDirection: 'row',

@@ -1,11 +1,12 @@
 import React from 'react'
-import { Animated, View, Image, Dimensions, TouchableOpacity, SafeAreaView, StatusBar, ActivityIndicator } from 'react-native'
-import { CheckBox, Icon } from 'react-native-elements'
+import { Animated, View, Image, Dimensions, TouchableOpacity, StatusBar, ActivityIndicator, Alert } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { CheckBox, Icon } from '../../components/global/elements'
 import { colors, fonts, globalStyles } from '../../utils/styles'
 import axios from 'axios'
 import { BASE_URL } from '../../utils/requests'
 import { ScaledSheet, scale } from 'react-native-size-matters'
-import LinearGradient from 'react-native-linear-gradient'
+import { LinearGradient } from 'expo-linear-gradient'
 import { CodenamesButton } from '../../components/global/codenamesButton'
 
 export default class RoleSelect extends React.Component {
@@ -33,7 +34,7 @@ export default class RoleSelect extends React.Component {
       orientation: (dim.height >= dim.width) ? 'portrait' : 'landscape'
     })
 
-    Dimensions.addEventListener('change', () => {
+    this.dimensionListener = Dimensions.addEventListener('change', () => {
       this.setState({
         orientation: this.isPortrait() ? 'portrait' : 'landscape',
       })
@@ -44,6 +45,10 @@ export default class RoleSelect extends React.Component {
     this.slideText()
   }
 
+  componentWillUnmount() {
+    this.dimensionListener.remove()
+  }
+
   isPortrait = () => {
     const dim = Dimensions.get('screen');
     return dim.height >= dim.width;
@@ -52,7 +57,8 @@ export default class RoleSelect extends React.Component {
   slideText = () => {
     Animated.timing(this.headerPosition, {
       toValue: 1,
-      duration: 550
+      duration: 550,
+        useNativeDriver: false
     }).start()
   }
 
@@ -62,7 +68,8 @@ export default class RoleSelect extends React.Component {
     this.spymasterLeft = new Animated.Value(-125)
     Animated.timing(this.operativeOpacity, {
       toValue: 0.45,
-      duration: 600
+      duration: 600,
+        useNativeDriver: false
     }).start()
   }
 
@@ -70,13 +77,15 @@ export default class RoleSelect extends React.Component {
     Animated.timing(this.maleAgentPosition, {
       toValue: (this.state.orientation === 'portrait') ? -90 : 50,
       duration: 250,
+        useNativeDriver: false
     }).start()
   }
 
   slideFemaleAgent = () => {
     Animated.timing(this.femaleAgentPosition, {
       toValue: (this.state.orientation === 'portrait') ? -90 : 50,
-      duration: 250
+      duration: 250,
+        useNativeDriver: false
     }).start()
   }
 
@@ -93,15 +102,18 @@ export default class RoleSelect extends React.Component {
     Animated.parallel([
       Animated.timing(this.spymasterOpacity, {
         toValue: 0.5,
-        duration: 600
+        duration: 600,
+        useNativeDriver: false
       }),
       Animated.timing(this.spymasterBottom, {
         toValue: -20,
-        duration: 250
+        duration: 250,
+        useNativeDriver: false
       }),
       Animated.timing(this.spymasterLeft, {
         toValue: -260,
-        duration: 250
+        duration: 250,
+        useNativeDriver: false
       })
     ]).start()
   }
@@ -110,7 +122,7 @@ export default class RoleSelect extends React.Component {
     return (
       <View style={style().characters}>
         <Animated.Image
-          source={require('RNcodenames0605/src/assets/images/female_agent_silhouette_white.png')}
+          source={require('../../assets/images/female_agent_silhouette_white.png')}
           style={{
             height: Dimensions.get("window").height * .88,
             resizeMode: 'contain',
@@ -122,7 +134,7 @@ export default class RoleSelect extends React.Component {
           }}>
         </Animated.Image>
         <Animated.Image
-          source={require('RNcodenames0605/src/assets/images/male_agent_silhouette_white.png')}
+          source={require('../../assets/images/male_agent_silhouette_white.png')}
           style={{
             height: Dimensions.get("window").height * .88,
             resizeMode: 'contain',
@@ -140,7 +152,7 @@ export default class RoleSelect extends React.Component {
   renderAssassin = () => {
     return (
       <Animated.Image
-        source={require('RNcodenames0605/src/assets/images/assassin_white.png')}
+        source={require('../../assets/images/assassin_white.png')}
         style={{
           resizeMode: 'contain',
           maxHeight: (this.state.orientation === 'portrait') ? '57%' : '72%',
@@ -185,6 +197,10 @@ export default class RoleSelect extends React.Component {
           this.setState({ loading: false })
           this.setState({ errors: 'Error: please check your network connection and try again.' })
         }
+      })
+      .catch(() => {
+        this.setState({ loading: false })
+        Alert.alert('Network Error', 'Please check your connection and try again')
       })
   }
 
@@ -269,7 +285,7 @@ export default class RoleSelect extends React.Component {
     //       raised={true}
     //       icon={{
     //         type: 'ionicon',
-    //         name: 'ios-arrow-forward',
+    //         name: 'chevron-forward',
     //         size: 30,
     //         color: 'white',
     //         paddingRight: 20
@@ -281,7 +297,7 @@ export default class RoleSelect extends React.Component {
       value: 'Join Game',
         icon: {
           type: 'ionicon',
-          name: 'ios-arrow-forward',
+          name: 'chevron-forward',
           size: scale(30),
           color: colors.white
         },
@@ -329,7 +345,7 @@ export default class RoleSelect extends React.Component {
         onPress={() => this.props.navigation.goBack()}>
         <Icon
           type={'ionicon'}
-          name={'ios-arrow-back'}
+          name={'chevron-back'}
           size={36}
           color={'white'}
         />
@@ -364,7 +380,7 @@ export default class RoleSelect extends React.Component {
         <StatusBar barStyle="light-content" />
         {this.renderHeader()}
         <Image
-          source={require('RNcodenames0605/src/assets/images/black_textured_background.jpg')}
+          source={require('../../assets/images/black_textured_background.jpg')}
           style={style(this.state.orientation).imageBackgroundFull}>
         </Image>
         <View style={style(this.state.orientation).screenContainer}>

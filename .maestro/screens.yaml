@@ -1,0 +1,18 @@
+appId: com.RP.Codenames
+---
+- launchApp
+- assertVisible: "New Game"
+- takeScreenshot: 1-home
+- tapOn: "Rules"
+- waitForAnimationToEnd
+- takeScreenshot: 2-rules
+- launchApp
+- tapOn: "Join Game"
+- waitForAnimationToEnd
+- takeScreenshot: 3-join
+- launchApp
+- tapOn: "New Game"
+- waitForAnimationToEnd
+- tapOn: "Codename"
+- inputText: "tiger"
+- takeScreenshot: 4-new-game
