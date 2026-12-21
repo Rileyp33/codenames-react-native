@@ -426,6 +426,7 @@ const style = (orientation) => {
       justifyContent: 'center'
     },
     characters: {
+      isolation: 'isolate', // keeps zIndex: -1 artwork above the background
       zIndex: -1
     },
     buttonsWrapper: {

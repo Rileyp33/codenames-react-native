@@ -25,7 +25,12 @@ export const Icon = ({ type, name, size = 24, color, containerStyle, ...style })
 
 export const Button = ({ title, onPress, icon, type, containerStyle, buttonStyle, titleStyle, iconContainerStyle }) => (
   <View style={[type === 'solid' && styles.raised, containerStyle]}>
-    <TouchableOpacity onPress={onPress} activeOpacity={0.3} style={[styles.button, buttonStyle]}>
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.3}
+      accessibilityRole='button'
+      accessibilityLabel={title || icon?.name}
+      style={[styles.button, buttonStyle]}>
       {icon && <Icon {...icon} containerStyle={[styles.buttonIcon, iconContainerStyle]} />}
       {title ? <Text numberOfLines={1} style={[styles.buttonTitle, titleStyle]}>{title}</Text> : null}
     </TouchableOpacity>
@@ -47,6 +52,7 @@ export const CheckBox = ({ title, checked, checkedIcon, uncheckedIcon, iconType,
   <TouchableOpacity
     onPress={onPress}
     accessibilityRole='radio'
+    accessibilityLabel={title}
     accessibilityState={{ checked }}
     style={[styles.checkbox, containerStyle]}
   >

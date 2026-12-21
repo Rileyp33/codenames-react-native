@@ -17,6 +17,8 @@ export const CodenamesButton = (props) => {
     <TouchableOpacity
       onPress={onPress}
       disabled={props.disabled}
+      accessibilityRole='button'
+      accessibilityLabel={value}
       activeOpacity={0.9}
       style={styles(props).buttonContainer}
     >

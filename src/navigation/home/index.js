@@ -108,6 +108,7 @@ export default class HomeScreen extends React.Component{
 
 const style = ScaledSheet.create({
   screenContainer: {
+    isolation: 'isolate', // keeps zIndex: -1 artwork above the background
     flex: 1,
     flexDirection: 'column',
     alignItems: 'center',

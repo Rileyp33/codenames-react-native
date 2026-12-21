@@ -293,6 +293,7 @@ const style = (orientation = null, props = null) => {
         zIndex: -1
       },
       screenWrapper: {
+        isolation: 'isolate', // keeps zIndex: -1 artwork above the background
         flex: 1,
         justifyContent:'center'
       },

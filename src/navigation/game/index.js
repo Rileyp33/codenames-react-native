@@ -354,6 +354,7 @@ const style = (state = null) => {
       flex: 1
     },
     infoWrapper: {
+      isolation: 'isolate', // keeps zIndex: -1 artwork above the background
       flex: 1
     },
     cardText: {
