@@ -1,15 +1,14 @@
 name: iOS
 # Every push builds and opens the app in a simulator.
-# Pushing a tag named testflight-* also signs and uploads a TestFlight build.
+# Pushing to the testflight branch signs and uploads a TestFlight build.
 on:
   push:
-    branches: [expo]
-    tags: ["testflight-*"]
+    branches: [expo, testflight]
 permissions:
   contents: read
 jobs:
   simulator:
-    if: github.ref_type == 'branch'
+    if: github.ref_name == 'expo'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -44,7 +43,7 @@ jobs:
           exit $STATUS
 
   testflight:
-    if: github.ref_type == 'tag'
+    if: github.ref_name == 'testflight'
     runs-on: macos-26
     timeout-minutes: 60
     steps:

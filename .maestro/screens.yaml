@@ -16,3 +16,23 @@ appId: com.RP.Codenames
 - tapOn: "Codename"
 - inputText: "tiger"
 - takeScreenshot: 4-new-game
+- tapOn: "Create Game"
+- extendedWaitUntil:
+    visible: "Field Operative"
+    timeout: 30000
+- tapOn: "Field Operative"
+- waitForAnimationToEnd
+- takeScreenshot: 5-role
+- tapOn: "Join Game"
+- extendedWaitUntil:
+    visible: "Codename:  tiger"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,30%"
+- waitForAnimationToEnd
+- takeScreenshot: 6-operative
+- tapOn: "Toggle Role"
+- tapOn: "Show key"
+- waitForAnimationToEnd
+- takeScreenshot: 7-spymaster
