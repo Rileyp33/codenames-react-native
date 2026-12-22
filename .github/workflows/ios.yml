@@ -28,6 +28,7 @@ jobs:
       - name: Open every screen
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000"
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE"
