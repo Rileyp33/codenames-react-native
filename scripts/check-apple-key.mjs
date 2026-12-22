@@ -19,5 +19,8 @@ const get = async (path) => {
 const [app] = await get('apps?filter[bundleId]=com.RP.Codenames')
 if (!app) { console.log('Key works, but no app with bundle ID com.RP.Codenames'); process.exit(1) }
 console.log('App found')
-const builds = await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1`)
-console.log('Latest build:', builds[0]?.attributes.version ?? 'none')
+const builds = await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=2`)
+for (const { attributes: b } of builds) console.log(`Build ${b.version}: ${b.processingState}, expired ${b.expired}, encryption answer needed ${b.usesNonExemptEncryption === null}`)
+const groups = await get(`betaGroups?filter[app]=${app.id}&limit=20`)
+console.log('Tester groups:', groups.length)
+for (const { attributes: g } of groups) console.log(`Group: ${g.isInternalGroup ? 'internal' : 'external'}, gets every build automatically: ${Boolean(g.hasAccessToAllBuilds)}`)

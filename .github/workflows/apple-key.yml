@@ -1,8 +1,7 @@
 name: Apple key check
 on:
   push:
-    branches: [expo]
-    paths: [scripts/check-apple-key.mjs, .github/workflows/apple-key.yml]
+    branches: [apple-check]
 permissions:
   contents: read
 jobs:
