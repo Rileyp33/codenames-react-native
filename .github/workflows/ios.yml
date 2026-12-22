@@ -3,12 +3,12 @@ name: iOS
 # Pushing to the testflight branch signs and uploads a TestFlight build.
 on:
   push:
-    branches: [expo, testflight]
+    branches: [main, testflight]
 permissions:
   contents: read
 jobs:
   simulator:
-    if: github.ref_name == 'expo'
+    if: github.ref_name == 'main'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
