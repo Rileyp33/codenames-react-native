@@ -33,28 +33,28 @@ export default class Card extends React.Component {
         return (
           <Image
             source={images.red_agent}
-            style={props.imageStyle}
+            style={[props.imageStyle, !props.found && { opacity: 0.5 }]}
           />
         )
       case 'blue-agent':
         return (
           <Image
             source={images.blue_agent}
-            style={props.imageStyle}
+            style={[props.imageStyle, !props.found && { opacity: 0.5 }]}
           />
         )
       case 'civilian':
         return (
           <Image
             source={images.civilian}
-            style={props.imageStyle}
+            style={[props.imageStyle, !props.found && { opacity: 0.5 }]}
           />
         )
       case 'assassin':
         return (
           <Image
             source={images.black_agent}
-            style={props.imageStyle}
+            style={[props.imageStyle, !props.found && { opacity: 0.5 }]}
           />
         )
     }
@@ -148,8 +148,10 @@ export default class Card extends React.Component {
   }
 
   faceDownStyle = () => {
-    const { role, flippedStatus, isDarkMode } = this.props
-    if (role === 'spymaster' || flippedStatus === 'up') return null
+    const { role, found, flippedStatus, isDarkMode } = this.props
+    if (role === 'spymaster') return null
+    // Revealed after the game, but never found: dimmed so the finds stand out.
+    if (flippedStatus === 'up') return found ? null : { backgroundColor: '#1c1c1c' }
     if (isDarkMode) return { backgroundColor: '#3d3d3d', borderWidth: 1, borderColor: colors.darkGray }
     return null
   }

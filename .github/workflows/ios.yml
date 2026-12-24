@@ -57,11 +57,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Set build number
-        run: |
-          node -e "
-            const fs = require('fs'), app = require('./app.json')
-            app.expo.ios.buildNumber = String(9 + Number(process.env.GITHUB_RUN_NUMBER))
-            fs.writeFileSync('app.json', JSON.stringify(app, null, 2))"
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/set-build-number.mjs
       - run: npx expo prebuild --platform ios --no-install && cd ios && pod install
       - name: Archive
         run: |

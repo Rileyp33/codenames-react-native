@@ -35,6 +35,7 @@ export default class GameScreen extends React.Component {
       next_game_id: null,
       countdown: null,
       busy: false,
+      revealed: false,
       timer: false,
       orientation: 'portrait'
     }
@@ -220,6 +221,16 @@ export default class GameScreen extends React.Component {
     }
   }
 
+  // Only turns the cards over on this screen: the score and what the teams
+  // actually found stay as they were. Ignores a double tap mid-flip.
+  toggleReveal = () => {
+    if (!this.state.result || Date.now() - (this.lastReveal || 0) < 600) return
+    this.lastReveal = Date.now()
+    this.setState({ revealed: !this.state.revealed })
+  }
+
+  isRevealed = () => this.state.revealed && !!this.state.result
+
   setRole = () => {
     if (this.state.role === "spymaster") {
       this.setState({ role: "operative" })
@@ -245,23 +256,28 @@ export default class GameScreen extends React.Component {
       return orderedDeck[i]
     })
 
+    const revealed = this.isRevealed()
+    // The reveal shows everyone the agents, spymasters included.
+    const state = revealed ? { ...this.state, role: 'operative' } : this.state
     return row.map((card) => {
+      const found = card.flipped_status === 'up'
       return (
         <Card
           key={card.word}
-          role={this.state.role}
+          role={state.role}
+          found={found}
           onPress={() => { this.handleFlip(card.cell_id) }}
-          cardStyle={style(this.state).card}
-          imageStyle={style(this.state).cardImage}
-          flippedSpymasterImageStyle={style(this.state).flippedSpymasterImage}
+          cardStyle={style(state).card}
+          imageStyle={style(state).cardImage}
+          flippedSpymasterImageStyle={style(state).flippedSpymasterImage}
           textStyle={
-            (card.flipped_status === "up") ?
-              style(this.state).flippedText 
-              : style(this.state).cardText
+            (found || revealed) ?
+              style(state).flippedText 
+              : style(state).cardText
           }
           value={card.word}
           color={card.color}
-          flippedStatus={card.flipped_status}
+          flippedStatus={found || revealed ? 'up' : 'down'}
           orientation={this.state.orientation}
           isDarkMode={this.state.isDarkMode}
         />
@@ -325,6 +341,9 @@ export default class GameScreen extends React.Component {
         orientation={this.state.orientation}
         goHome={() => this.props.navigation.navigate('Home')}
         setRole={this.setRole}
+        gameOver={!!this.state.result}
+        revealed={this.isRevealed()}
+        onReveal={this.toggleReveal}
         navigation={this.props.navigation}
         iconColor={
           this.state.isDarkMode

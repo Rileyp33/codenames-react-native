@@ -98,6 +98,13 @@ appId: com.RP.Codenames
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: 9-score
+- tapOn: "Reveal All"
+- waitForAnimationToEnd
+- takeScreenshot: 9b-revealed
+- tapOn: "Hide"
+- extendedWaitUntil:
+    visible: "Reveal All"
+    timeout: 5000
 - tapOn: "Next Game"
 - extendedWaitUntil:
     visible: "Field Operative"
