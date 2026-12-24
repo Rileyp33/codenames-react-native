@@ -32,11 +32,13 @@ jobs:
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl ui "$DEVICE" appearance dark
           xcrun simctl install "$DEVICE" build/Build/Products/Release-iphonesimulator/CodenamesRP.app
           curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
           STATUS=0
           ~/.maestro/bin/maestro --device "$DEVICE" test .maestro/screens.yaml || STATUS=$?
           xcrun simctl io "$DEVICE" screenshot final.png
+          find ~/.maestro/tests -name '*.png' -exec cp -n {} . \;
           for f in *.png; do
             sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "${f%.png}.jpg" > /dev/null
             echo "SHOT ${f%.png} $(base64 -i "${f%.png}.jpg" | tr -d '\n')"
