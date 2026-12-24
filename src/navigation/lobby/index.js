@@ -125,7 +125,8 @@ export default class LobbyScreen extends React.Component {
           )
         } else if (response.data && !response.data.error) {
           this.props.navigation.navigate('RoleSelect', {
-            gameId: response.data.game_id,
+            // An ID from earlier in the night leads to the party's current game.
+            gameId: response.data.next_game_id || response.data.game_id,
             codename: response.data.codename
           })
           this.setState({ 

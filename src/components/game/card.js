@@ -126,15 +126,32 @@ export default class Card extends React.Component {
     }
   }
 
+  // A different patch of the texture on each card, so the board doesn't repeat.
   renderUnflippedImage = (props) => {
     if (props.isDarkMode) {
+      const seed = [...props.value].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) % 9973
       return (
         <Image
-          source={images.gray_card}
-          style={props.imageStyle}
+          source={images.black_textured_background}
+          style={{
+            position: 'absolute',
+            width: '300%',
+            height: '300%',
+            left: `${-40 - seed % 120}%`,
+            top: `${-20 - seed % 100}%`,
+            resizeMode: 'cover',
+            opacity: 0.45
+          }}
         />
       )
     }
+  }
+
+  faceDownStyle = () => {
+    const { role, flippedStatus, isDarkMode } = this.props
+    if (role === 'spymaster' || flippedStatus === 'up') return null
+    if (isDarkMode) return { backgroundColor: '#3d3d3d', borderWidth: 1, borderColor: colors.darkGray }
+    return null
   }
 
   renderRoleBasedImage = () => {
@@ -177,7 +194,7 @@ export default class Card extends React.Component {
         <TouchableOpacity
           key={this.props.key}
           onPress={this.props.onPress}
-          style={this.props.cardStyle}>
+          style={[this.props.cardStyle, this.faceDownStyle()]}>
           {this.renderRoleBasedImage()}
           <GlobalText
             value={this.formatText(this.props.value)}
@@ -186,7 +203,7 @@ export default class Card extends React.Component {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={this.props.onPress}
-          style={this.props.cardStyle}>
+          style={[this.props.cardStyle, this.faceDownStyle()]}>
           {this.renderRoleBasedImage()}
           <GlobalText
             value={this.formatText(this.props.value)}
@@ -235,12 +252,8 @@ const styles = (props) => (
   ScaledSheet.create({
     shadow: {
       elevation: 20,
-      shadowColor: props.isDarkMode
-        ? colors.white
-        : colors.black,
-      shadowOpacity: props.isDarkMode
-        ? 0.5
-        : 0.7,
+      shadowColor: colors.black,
+      shadowOpacity: 0.7,
       shadowRadius: '3@vs',
       shadowOffset: {
         width: 0,

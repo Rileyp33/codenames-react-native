@@ -9,10 +9,13 @@ import { GameData } from '../../components/game/gameData'
 import { GameboardButtons } from '../../components/game/gameboardButtons'
 import { Scoreboard } from '../../components/game/scoreboard'
 import NextGame from '../../components/game/nextGame'
-import { BASE_URL, CABLE_URL } from '../../utils/requests'
+import { CupBar } from '../../components/game/cupBar'
+import { apiCall, BASE_URL, CABLE_URL } from '../../utils/requests'
 import { colors, fonts } from '../../utils/styles'
 import { ScaledSheet } from 'react-native-size-matters'
 import axios from 'axios'
+
+const COUNTDOWN = 5
 
 export default class GameScreen extends React.Component {
   constructor(props) {
@@ -27,6 +30,11 @@ export default class GameScreen extends React.Component {
       blue_total: 0,
       assassin: 0,
       result: null,
+      party: null,
+      assassin_team: null,
+      next_game_id: null,
+      countdown: null,
+      busy: false,
       timer: false,
       orientation: 'portrait'
     }
@@ -91,6 +99,7 @@ export default class GameScreen extends React.Component {
 
   componentWillUnmount() {
     this.unmounted = true
+    clearInterval(this.countdownTimer)
     this.dimensionListener.remove()
     this.cable.disconnect()
   }
@@ -121,10 +130,79 @@ export default class GameScreen extends React.Component {
     })
   }
 
+  // Being told live starts the countdown. Anyone who was away finds
+  // next_game_id when getGame runs on reconnecting, and gets a button instead.
   handleDataReceipt = (data) => {
-    this.setState({
-      ...data
-    })
+    const moving = data.next_game_id
+      && String(data.next_game_id) !== String(this.gameId)
+      && data.next_game_id !== this.state.next_game_id
+    if (data.next_game_id && String(data.next_game_id) === String(this.gameId)) delete data.next_game_id
+    this.setState({ ...data })
+    if (moving) this.startCountdown()
+  }
+
+  startCountdown = () => {
+    clearInterval(this.countdownTimer)
+    this.setState({ countdown: COUNTDOWN })
+    this.countdownTimer = setInterval(() => {
+      if (this.state.countdown > 1) {
+        this.setState({ countdown: this.state.countdown - 1 })
+      } else if (this.props.navigation.isFocused()) {
+        this.joinNextGame()
+      } else {
+        this.stay() // reading the rules, say: leave the button for later
+      }
+    }, 1000)
+  }
+
+  stay = () => {
+    clearInterval(this.countdownTimer)
+    this.setState({ countdown: null })
+  }
+
+  joinNextGame = () => {
+    clearInterval(this.countdownTimer)
+    this.props.navigation.moveToGame(this.state.next_game_id, this.codename)
+  }
+
+  partyAction = async (action, body = {}) => {
+    this.setState({ busy: true })
+    try {
+      const { data } = await apiCall(
+        JSON.stringify({ codename: this.codename, ...body }), 'post', `local_games/${this.gameId}/${action}`
+      )
+      return data
+    } catch (error) {
+      if (!this.unmounted) Alert.alert('Network Error', 'Please check your connection and try again')
+    } finally {
+      if (!this.unmounted) this.setState({ busy: false })
+    }
+  }
+
+  // The server gives everyone in the party the same next game.
+  nextGame = async () => {
+    const game = await this.partyAction('next_game')
+    if (game && !this.unmounted) {
+      clearInterval(this.countdownTimer)
+      this.props.navigation.moveToGame(game.game_id, game.codename)
+    }
+  }
+
+  askAssassin = () => {
+    const { result, party, assassin_team, next_game_id } = this.state
+    return !!result && result.startsWith('Assassin') && !!party && !assassin_team && !next_game_id
+  }
+
+  assassinHitBy = async (team) => {
+    const state = await this.partyAction('assassin_team', { team })
+    if (state && !this.unmounted) this.setState({ ...state })
+  }
+
+  resetScore = () => {
+    Alert.alert('Reset the score?', 'This clears wins and cups for everyone in your party', [
+      { text: 'Reset', onPress: () => this.partyAction('reset_score') },
+      { text: 'Cancel', style: 'cancel' }
+    ])
   }
 
   handleFlip = (id) => {
@@ -276,6 +354,14 @@ export default class GameScreen extends React.Component {
         orientation={this.state.orientation}
         navigation={this.props.navigation}
         isDarkMode={this.state.isDarkMode}
+        askAssassin={this.askAssassin()}
+        nextGameId={this.state.next_game_id}
+        countdown={this.state.countdown}
+        busy={this.state.busy}
+        onAssassin={this.assassinHitBy}
+        onNext={this.nextGame}
+        onJoin={this.joinNextGame}
+        onStay={this.stay}
       />
     )
   }
@@ -285,7 +371,11 @@ export default class GameScreen extends React.Component {
       <Result 
         orientation={this.state.orientation}
         result={this.state.result}
-        role={this.state.role}
+        assassinTeam={this.state.assassin_team}
+        party={this.state.party}
+        askAssassin={this.askAssassin()}
+        nextGameId={this.state.next_game_id}
+        countdown={this.state.countdown}
       />
     )
   }
@@ -311,6 +401,11 @@ export default class GameScreen extends React.Component {
             imageStyle={style().imageStyleFull}>
             <View style={style(this.state).screen}>
               {this.renderLogo()}
+              <CupBar
+                party={this.state.party}
+                isDarkMode={this.state.isDarkMode}
+                onReset={this.resetScore}
+              />
               <View style={style(this.state).gameWrapper}>
                 <View style={style(this.state).board}>
                   {(this.state.cells) ? this.renderDeck(this.positions) : null}
@@ -350,7 +445,7 @@ const style = (state = null) => {
     },
     gameWrapper: {
       flexDirection: (orientation === 'portrait') ? 'column' : 'row',
-      paddingVertical: (orientation === 'portrait') ? 0 : '12@s',
+      paddingTop: (orientation === 'portrait') ? 0 : '12@s',
       flex: 1
     },
     infoWrapper: {
@@ -362,7 +457,7 @@ const style = (state = null) => {
       fontFamily: fonts.condensedMain,
       fontWeight: 'bold', 
       textTransform: 'uppercase',
-      color: (role === 'spymaster') ? 'white' : 'black',
+      color: (role === 'spymaster' || isDarkMode) ? 'white' : 'black',
       paddingHorizontal: '3@s'
     },
     flippedText: {
@@ -392,9 +487,11 @@ const style = (state = null) => {
     },
     board: {
       zIndex: 1,
-      flex: (orientation === 'portrait') ? 1.5 : 2.4, 
+      // A finished game needs more room below the board.
+      flex: (orientation === 'portrait') ? (state && state.result ? 1.25 : 1.5) : 2.4, 
       justifyContent: 'space-evenly',
-      paddingVertical: (orientation === 'portrait') ? '10@s' : 0,
+      paddingTop: (orientation === 'portrait') ? '10@s' : 0,
+      paddingBottom: (orientation === 'portrait') ? '10@s' : '12@s',
       paddingRight: (orientation === 'portrait') ? 0 : '10@s',
       borderRightWidth: (orientation === 'portrait') ? 0 : 1,
       borderColor: (orientation === 'portrait') 
@@ -445,6 +542,7 @@ const style = (state = null) => {
       flexDirection: 'row',
       flex: 1,
       maxHeight: '50@s',
+      minHeight: 44,
       borderTopColor: isDarkMode 
         ? colors.white 
         : colors.darkGray,
@@ -527,7 +625,7 @@ const style = (state = null) => {
       marginLeft: (orientation === 'portrait') ? 0 : '12@s',
       marginRight: (orientation === 'portrait') ? 0 : '5@s',
       paddingTop: '8@s',
-      paddingBottom: (orientation === 'portrait') ? '8@s' : 0,
+      paddingBottom: '8@s',
       overflow: 'visible'
     },
     idWrapper: {

@@ -1,139 +1,127 @@
 import React from 'react'
+import { Animated, Image, StyleSheet, Text, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { images } from '../../utils/images'
-import { View, Image, StyleSheet, Text } from 'react-native'
-import { fonts, colors } from '../../utils/styles'
-import FlipCard from 'react-native-flip-card'
+import { colors, fonts } from '../../utils/styles'
+import { cupStatus } from './cupBar'
 
-const resultBackground = require('../../assets/images/white_fog.png')
+const looks = {
+  'Red team wins!': {
+    art: 'red_agent',
+    from: colors['red-agent-light'],
+    to: '#6d0f00'
+  },
+  'Blue team wins!': {
+    art: 'blue_agent',
+    from: colors['blue-agent-light'],
+    to: '#060f3d'
+  },
+  'Assassin contacted. Game over.': {
+    art: 'black_agent',
+    title: 'Assassin contacted',
+    from: '#333333',
+    to: colors.black
+  }
+}
 
-export const Result = (props) => {
-
-  const renderSpymasterIcon = (props) => {
-      return (
-        <Image
-          source={images.spymaster_icon_white}
-          style={style(props.orientation, props.result, props.role).icon}
-        />
-      )
+export class Result extends React.Component {
+  constructor(props) {
+    super(props)
+    this.entrance = new Animated.Value(0)
+    this.state = { height: 150, width: 400 }
   }
 
-  const renderFieldAgents = (props) => {
-    switch (props.result) {
-      case 'Red team wins!':
-        return (
-          <Image
-            source={images.field_agent_icon_white}
-            style={style(props.orientation, props.result, props.role).icon}
-          />
-        )
-      case 'Blue team wins!':
-        return (
-          <Image
-            source={images.field_agent_icon_white}
-            style={style(props.orientation, props.result, props.role).icon}
-          />
-        )
-      case 'Assassin contacted. Game over.':
-        return (
-          <Image
-            source={images.spymaster_icon_white}
-            style={style(props.orientation, props.result, props.role).icon}
-          />
-        )
-    }
+  componentDidMount() {
+    if (this.props.result) this.enter()
   }
 
-  const renderRoleBasedIcon = (props) => {
-    if (props.role === "spymaster") { 
-      return renderSpymasterIcon(props)
-    } else {
-      return renderFieldAgents(props)
-    }
+  componentDidUpdate(previous) {
+    if (this.props.result && !previous.result) this.enter()
   }
 
-  const renderResultBackground = (props) => {
+  // Waits for the last card to finish turning over.
+  enter = () => {
+    Animated.spring(this.entrance, {
+      toValue: 1,
+      delay: 350,
+      friction: 7,
+      tension: 50,
+      useNativeDriver: true
+    }).start()
+  }
+
+  detail = () => {
+    const { party, assassinTeam, countdown, nextGameId, askAssassin } = this.props
+    if (countdown !== null) return 'Your party is moving on'
+    if (nextGameId) return 'New game ready'
+    if (askAssassin) return 'Who hit the assassin?'
+    if (assassinTeam) return `Point to ${assassinTeam === 'red' ? 'Blue' : 'Red'}`
+    if (this.props.result.startsWith('Assassin')) return 'Game over'
+    return party ? cupStatus(party) : 'Mission complete'
+  }
+
+  render() {
+    const { result, orientation } = this.props
+    const portrait = orientation === 'portrait'
+    const look = looks[result]
+    if (!look) return <View style={styles.space} />
+
+    // Small phones leave little room here.
+    const compact = this.state.height < 95 || this.state.width < 260
+    const slide = this.entrance.interpolate({ inputRange: [0, 1], outputRange: [60, 0] })
     return (
-      <Image
-        source={resultBackground}
-        width={1000}
-        height={1000}
-        style={style(props.orientation).resultBackground}
-      />
+      <View style={[styles.space, { marginLeft: portrait ? 3 : 12 }]}>
+        <Animated.View
+          onLayout={({ nativeEvent }) => this.setState({
+            height: nativeEvent.layout.height,
+            width: nativeEvent.layout.width
+          })}
+          style={[styles.banner, portrait ? styles.portrait : styles.landscape, {
+          opacity: this.entrance,
+          transform: [{ translateX: slide }]
+        }]}>
+          <LinearGradient
+            colors={[look.from, look.to]}
+            locations={[0.45, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.artWrapper}>
+            <Image source={images[look.art]} style={styles.art} />
+            <LinearGradient
+              colors={[look.from, `${look.from}00`]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0.7, y: 0 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
+          <View style={styles.copy}>
+            <Text style={[styles.title, { fontSize: compact ? 16 : portrait ? 20 : 23 }]}>{look.title || result}</Text>
+            {compact ? null : <View style={styles.rule} />}
+            <Text style={styles.detail}>{this.detail()}</Text>
+          </View>
+        </Animated.View>
+      </View>
     )
   }
-
-  return (
-    <View style={style(props.orientation).resultWrapper}>
-      <FlipCard
-        clickable={false}
-        friction={2}
-        perspective={1000}
-        flipHorizontal={true}
-        flipVertical={true}
-        useNativeDriver={true}
-        flip={typeof props.result === 'string'}>
-          <View></View>
-          <View style={style(props.orientation, props.result).card}>
-            {renderResultBackground(props)}
-            {renderRoleBasedIcon(props)}
-            <Text style={style(props.orientation, props.result).resultText}>
-              {props.result}
-            </Text>
-          </View>
-      </FlipCard>
-    </View>
-  )
 }
 
-const style = (orientation, result = null, role = null) => {
-  let winnerBackground
-  (result === 'Red team wins!') ? winnerBackground = colors["red-agent"]
-    : (result === 'Blue team wins!') ? winnerBackground = colors["blue-agent"]
-    : (result === 'Assassin contacted. Game over.') ? winnerBackground = 'black'
-    : null
-  return StyleSheet.create({
-    resultWrapper: {
-      flex: 1,
-      marginTop: 10,
-      marginLeft: (orientation === 'portrait') ? 3 : 12,
-      marginRight: 3
-    },
-    card: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: winnerBackground,
-      borderRadius: 8,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: colors.darkGray
-    },
-    icon: {
-      alignSelf: (orientation === 'portrait') ? 'flex-start' : 'flex-end',
-      height: (orientation === 'portrait') ? '85%' : '85%',
-      width: (role === 'spymaster') ? 50 : (result === "Assassin contacted. Game over.") ? 50 : 25,
-      resizeMode: 'contain',
-      position: 'absolute',
-      right: (orientation === 'portrait') ? null : (role === 'spymaster') ? 3 : (result === "Assassin contacted. Game over.") ? 3 : 8,
-      opacity: 0.7
-    },
-    resultText: {
-      alignSelf: (orientation === "portrait" && result === "Assassin contacted. Game over."
-      ) ? 'flex-end' : (orientation === 'portrait') ? null : 'flex-start',
-      paddingLeft: (orientation === 'portrait') ? null : 14,
-      paddingRight: (orientation === "portrait" && result === "Assassin contacted. Game over."
-      ) ? 10 : null,
-      fontSize: 20,
-      fontFamily: fonts.main,
-      fontWeight: 'bold', 
-      maxWidth: (orientation === 'portrait') ? null : 140,
-      color: 'white'
-    },
-    resultBackground: {
-      width: (orientation === 'portrait') ? '100%' : '135%',
-      resizeMode: 'contain',
-      position: 'absolute',
-      opacity: 0.3
-    }
-  })
-}
+const styles = StyleSheet.create({
+  space: { flex: 1, marginTop: 10, marginRight: 3 },
+  banner: { borderRadius: 8, overflow: 'hidden', justifyContent: 'center' },
+  portrait: { flex: 1, maxHeight: 130 },
+  landscape: { flexShrink: 1, height: 150 },
+  artWrapper: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '55%' },
+  art: { width: '100%', height: '100%', resizeMode: 'cover' },
+  copy: { paddingHorizontal: 16, width: '68%' },
+  title: {
+    color: 'white',
+    fontFamily: fonts.headers,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5
+  },
+  rule: { width: 34, height: 3, borderRadius: 2, backgroundColor: 'white', marginVertical: 7, opacity: 0.85 },
+  detail: { color: 'white', fontFamily: fonts.main, fontWeight: 'bold', fontSize: 13, opacity: 0.9 }
+})

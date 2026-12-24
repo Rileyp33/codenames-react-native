@@ -15,11 +15,19 @@ const Stack = createNativeStackNavigator()
 // props: getParam, screenProps, and navigate() returning to an open screen.
 const legacy = (Screen) => ({ navigation, route }) => {
   const isDarkMode = useColorScheme() === 'dark'
+  const { gameId, role } = route.params || {}
   return (
+    // Another game or role must not reuse a screen still showing the last one.
     <Screen
+      key={`${gameId}/${role}`}
       navigation={{
         navigate: (name, params) => navigation.navigate(name, params, { pop: true }),
         goBack: navigation.goBack,
+        isFocused: navigation.isFocused,
+        moveToGame: (gameId, codename) => navigation.reset({
+          index: 1,
+          routes: [{ name: 'Home' }, { name: 'RoleSelect', params: { gameId, codename } }]
+        }),
         getParam: (key) => route.params?.[key]
       }}
       screenProps={{ isDarkMode }}

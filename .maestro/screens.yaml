@@ -36,3 +36,76 @@ appId: com.RP.Codenames
 - tapOn: "Show key"
 - waitForAnimationToEnd
 - takeScreenshot: 7-spymaster
+- tapOn: "Toggle Role"
+# Turn over every card until somebody wins or finds the assassin.
+- tapOn:
+    point: "10%,19%"
+- tapOn:
+    point: "30%,19%"
+- tapOn:
+    point: "50%,19%"
+- tapOn:
+    point: "70%,19%"
+- tapOn:
+    point: "90%,19%"
+- tapOn:
+    point: "10%,27%"
+- tapOn:
+    point: "30%,27%"
+- tapOn:
+    point: "50%,27%"
+- tapOn:
+    point: "70%,27%"
+- tapOn:
+    point: "90%,27%"
+- tapOn:
+    point: "10%,36%"
+- tapOn:
+    point: "30%,36%"
+- tapOn:
+    point: "50%,36%"
+- tapOn:
+    point: "70%,36%"
+- tapOn:
+    point: "90%,36%"
+- tapOn:
+    point: "10%,45%"
+- tapOn:
+    point: "30%,45%"
+- tapOn:
+    point: "50%,45%"
+- tapOn:
+    point: "70%,45%"
+- tapOn:
+    point: "90%,45%"
+- tapOn:
+    point: "10%,53%"
+- tapOn:
+    point: "30%,53%"
+- tapOn:
+    point: "50%,53%"
+- tapOn:
+    point: "70%,53%"
+- tapOn:
+    point: "90%,53%"
+- waitForAnimationToEnd
+- takeScreenshot: 8-game-over
+- tapOn:
+    text: "Blue"
+    optional: true
+- extendedWaitUntil:
+    visible: "Next Game"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 9-score
+- tapOn: "Next Game"
+- extendedWaitUntil:
+    visible: "Field Operative"
+    timeout: 30000
+- tapOn: "Field Operative"
+- tapOn: "Join Game"
+- extendedWaitUntil:
+    visible: "Codename:  tiger"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 10-next-game
